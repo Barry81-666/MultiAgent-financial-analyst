@@ -340,13 +340,23 @@ async def get_fundamental_analysis(symbol: str):
 
 @router.get("/sentiment/{symbol}")
 async def get_sentiment_analysis(symbol: str):
-    """Get sentiment analysis for a symbol."""
+    """Get sentiment analysis for a symbol from recent news."""
+    from src.data import get_provider
+    from src.tools.sentiment_engine import analyze_articles
+
+    news = get_provider().get_news(symbol) or []
+    result = analyze_articles(news)
+    aggregate = result.get("aggregate_sentiment", {})
+    raw_score = float(aggregate.get("score", 0))  # range [-1, 1]
+    normalized = round((raw_score + 1) / 2, 3)  # map to [0, 1]
     return {
         "symbol": symbol,
-        "sentiment": "positive",
-        "score": 0.65,
-        "news_sentiment": 0.7,
-        "social_sentiment": 0.6,
+        "sentiment": aggregate.get("label", "Neutral").lower(),
+        "score": normalized,
+        "news_sentiment": normalized,
+        "social_sentiment": 0.5,
+        "articles_analyzed": result.get("articles_analyzed", 0),
+        "engine": result.get("engine", "none"),
         "analyzed_at": datetime.now(timezone.utc).isoformat(),
     }
 
