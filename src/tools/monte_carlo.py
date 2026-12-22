@@ -352,7 +352,6 @@ def simulate_portfolio(
                         np.sqrt(cov_matrix[i, i])
                         * np.sqrt(dt)
                         * correlated_z[i]
-                        / np.sqrt(cov_matrix[i, i])
                         if cov_matrix[i, i] > 0
                         else 0
                     )
